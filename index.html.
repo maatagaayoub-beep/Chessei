@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>Chess Lab — شطرنج احترافي</title>
+<style>
+:root{--bg:#101923;--panel:#1b2835;--panel2:#223243;--line:#34485b;--txt:#f3f6f9;--muted:#a9bac9;--accent:#75d6b2;--gold:#f1c77b;--sq1:#eee2ce;--sq2:#9c7658;--sel:#e8df63;--last:#c8d16a;--danger:#e86d6d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#30475a 0,#172330 45%,var(--bg) 100%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:16px}
+button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#2b3b4c;color:var(--txt);cursor:pointer;font-weight:650}button:hover{filter:brightness(1.13)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:linear-gradient(135deg,#5bc7a2,#328c82);color:#08231e;border:0}.gold{background:#d8b36e;color:#30230c;border:0}.danger{background:#633e48}.small{font-size:12px;padding:7px 9px}
+header{max-width:1250px;margin:0 auto 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#f3d59c,#aa8052);color:#241b12;font-size:28px;box-shadow:0 8px 24px #0005}h1{font-size:clamp(22px,4vw,30px);margin:0}.sub{font-size:12px;color:var(--muted);margin-top:2px}.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.app{max-width:1250px;margin:auto;display:grid;grid-template-columns:minmax(300px, min(64vw,720px)) minmax(280px,1fr);gap:15px;align-items:start}
+.card{background:linear-gradient(160deg,#1f2d3b,#182430);border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 40px #0003;overflow:hidden}.board-card{padding:13px}
+.gamebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}.player{display:flex;align-items:center;gap:8px;color:#e9eef3;font-weight:700;font-size:13px}.avatar{width:29px;height:29px;border-radius:9px;background:#d8d2c7;color:#302c27;display:grid;place-items:center}.avatar.black{background:#30343a;color:#fff}.clock{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;letter-spacing:.5px;background:#101923;padding:6px 11px;border-radius:9px;min-width:78px;text-align:center}.clock.active{outline:2px solid var(--accent);color:var(--accent)}.clock.low{color:#ff8d8d}
+.status{padding:9px 11px;border-radius:10px;background:#14202b;color:#e7d5b5;font-size:13px;text-align:center;margin:0 0 10px;min-height:38px;display:flex;align-items:center;justify-content:center}
+.board-wrap{width:100%;max-width:690px;margin:auto;position:relative;direction:ltr;touch-action:manipulation}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:6px solid #59432f;border-radius:7px;overflow:hidden;box-shadow:0 13px 30px #0007;position:relative}
+.square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;cursor:pointer;user-select:none;transition:background .12s}.square.light{background:var(--sq1)}.square.dark{background:var(--sq2)}.square.selected{background:var(--sel)!important}.square.last{background:var(--last)!important}.square.check{background:#dc6963!important}.square.target:after{content:"";width:22%;height:22%;border-radius:50%;background:#172a2480;position:absolute}.square.target.occupied:after{width:86%;height:86%;border:4px solid #172a2480;background:transparent}
+.piece{font-family:"DejaVu Sans","Arial Unicode MS",serif;font-size:clamp(30px,7.6vw,66px);line-height:1;z-index:1;filter:drop-shadow(0 2px 1px #0005);transition:transform .12s;pointer-events:none}.square:active .piece{transform:scale(1.08)}.white-piece{color:#fffdf5;text-shadow:0 1px 2px #382b20,1px 0 #382b20,-1px 0 #382b20,0 -1px #382b20}.black-piece{color:#252321;text-shadow:0 1px 1px #fff5}
+.coord{position:absolute;font-size:clamp(8px,1.5vw,12px);font-weight:800;opacity:.7;pointer-events:none}.rank{top:2px;left:3px}.file{bottom:1px;right:3px}.light .coord{color:#8b6548}.dark .coord{color:#f0d9b5}
+#arrowLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.board-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}.toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:12px}.section{padding:13px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.section h2{font-size:16px;margin:0}.pill{font-size:11px;border-radius:99px;padding:4px 8px;background:#23483f;color:#9be6cc}.muted{color:var(--muted);font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.row label{font-size:13px;color:#dce5ed}.row select{max-width:62%;font-size:12px;padding:8px}
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#14212c;border:1px solid #2e4152;border-radius:11px;padding:9px}.metric .k{font-size:11px;color:var(--muted)}.metric .v{font-size:16px;font-weight:800;margin-top:3px;overflow-wrap:anywhere}.evalbar{height:12px;border-radius:99px;background:#111;overflow:hidden;display:flex;direction:ltr;margin:8px 0}.evalwhite{height:100%;background:#f1eadb;width:50%;transition:width .3s}.bestline{background:#14212c;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-top:8px;min-height:45px}
+.moves{max-height:190px;overflow:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.move{background:#14212c;border-radius:7px;padding:6px 8px;font-size:12px;display:flex;justify-content:space-between;gap:6px}.move.current{outline:1px solid var(--gold)}.move button{border:0;padding:0;background:none;font-size:12px}
+.engine-status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#d1a75c}.dot.ready{background:#65d6a6;box-shadow:0 0 9px #65d6a6}.dot.error{background:#ee7777}
+.footer-note{font-size:11px;line-height:1.6;color:#93a7b8;margin-top:9px}
+.overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.dialog{width:min(360px,100%);background:#1d2b39;border:1px solid #536779;border-radius:17px;padding:18px;text-align:center}.dialog h3{margin:0 0 12px}.choices{display:flex;justify-content:center;gap:8px;direction:ltr}.choices button{font-size:31px;min-width:55px}
+body.light-ui{--bg:#e9edf1;--panel:#fff;--panel2:#f4f6f8;--line:#d1d9e0;--txt:#202a33;--muted:#5c6d7d;background:linear-gradient(160deg,#e8edf2,#d4dee8);color:var(--txt)}body.light-ui .card{background:linear-gradient(160deg,#fff,#f1f5f8)}body.light-ui .status,body.light-ui .metric,body.light-ui .bestline,body.light-ui .move,body.light-ui .clock{background:#e7edf2;color:#24313c}body.light-ui button,body.light-ui select{background:#e3eaf0;color:#263542;border-color:#c6d1da}body.light-ui .primary{background:#48b99a;color:#06271f}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}}
+@media(max-width:560px){body{padding:9px 7px}.board-card{padding:8px}.card{border-radius:14px}.side{display:flex}.gamebar{gap:5px}.clock{font-size:17px}.piece{font-size:clamp(28px,9.5vw,50px)}.header-actions button{font-size:12px;padding:8px}.board{border-width:4px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">♞</div><div><h1>Chess Lab</h1><div class="sub">منصة الشطرنج والتحليل الذكي</div></div></div>
+ <div class="header-actions">
+  <button id="themeBtn">☼ المظهر</button>
+  <button id="saveBtn">حفظ المباراة</button><button id="loadBtn">استرجاع آخر حفظ</button>
+  <button id="pgnBtn">تصدير PGN</button>
+  <button id="fenBtn">نسخ FEN</button>
+ </div>
+</header>
+<main class="app">
+ <section class="card board-card">
+  <div class="gamebar">
+   <div class="player"><span class="avatar black">♚</span><span id="opponentName">Stockfish · 1200</span></div><div class="clock" id="blackClock">05:00</div>
+  </div>
+  <p class="status" id="status">جارٍ تحميل القواعد والمحرك…</p>
+  <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div><svg id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none"></svg></div>
+  <div class="gamebar" style="margin:11px 0 0">
+   <div class="player"><span class="avatar">♔</span><span id="playerName">أنت · الأبيض</span></div><div class="clock active" id="whiteClock">05:00</div>
+  </div>
+  <div class="board-tools">
+   <div class="toolbar">
+    <button class="primary" id="newBtn">＋ مباراة جديدة</button>
+    <button id="undoBtn">↶ تراجع</button>
+    <button id="flipBtn">⇅ قلب الرقعة</button>
+   </div>
+   <div class="toolbar"><button class="small" id="soundBtn">🔊 الصوت</button><button class="small" id="hintBtn">✨ اقتراح نقلة</button></div>
+  </div>
+ </section>
+ <aside class="side">
+  <section class="card section wide">
+   <div class="section-head"><h2>⚙ إعدادات المباراة</h2><span class="pill">Live</span></div>
+   <div class="row"><label>طريقة اللعب</label><select id="mode"><option value="bot">ضد Stockfish</option><option value="local">لاعبان على نفس الجهاز</option></select></div>
+   <div class="row"><label>لونك</label><select id="color"><option value="w">الأبيض</option><option value="b">الأسود</option></select></div>
+   <div class="row"><label>مستوى البوت</label><select id="level"><option value="300">300 Elo · مبتدئ جداً</option><option value="600">600 Elo · مبتدئ</option><option value="1200" selected>1200 Elo · متوسط</option><option value="1700">1700 Elo · متقدم</option><option value="2200">2200 Elo · قوي</option></select></div>
+   <div class="row"><label>شكل الرقعة</label><select id="boardTheme"><option value="wood">خشبي كلاسيكي</option><option value="green">أخضر</option><option value="blue">أزرق</option><option value="mono">رمادي</option></select></div>
+   <div class="row"><label>الوقت لكل لاعب</label><select id="timeControl"><option value="3">3 دقائق</option><option value="5" selected>5 دقائق</option><option value="10">10 دقائق</option><option value="15">15 دقيقة</option></select></div>
+  </section>
+  <section class="card section wide">
+   <div class="section-head"><h2>🧠 Analysis Tools</h2><span class="pill" id="engineBadge">المحرك</span></div>
+   <div class="engine-status"><span class="dot" id="engineDot"></span><span id="engineStatus">يتم تحميل Stockfish…</span></div><button class="small-btn" id="retryEngineBtn" type="button" style="margin-top:8px">إعادة تحميل المحرك</button>
+   <div class="evalbar"><div class="evalwhite" id="evalWhite"></div></div>
+   <div class="analysis-grid">
+    <div class="metric"><div class="k">تقييم الوضعية</div><div class="v" id="evaluation">—</div></div>
+    <div class="metric"><div class="k">عمق البحث</div><div class="v" id="depth">—</div></div>
+    <div class="metric"><div class="k">أفضل نقلة</div><div class="v" id="bestMove">—</div></div>
+    <div class="metric"><div class="k">الكش مات</div><div class="v" id="mate">—</div></div>
+   </div>
+   <div class="bestline" id="analysisText">اضغط على أي مربع لتحليل الوضعية الحالية، أو اضغط «اقتراح نقلة».</div>
+   <div class="toolbar" style="margin-top:9px">
+    <button class="primary" id="analyzeBtn">تحليل الوضعية</button>
+    <button id="arrowBtn">إظهار السهم</button>
+    <button id="assistBtn">المساعدة: متوقفة</button>
+   </div>
+   <div class="footer-note">التحليل يعمل بمحرك Stockfish داخل المتصفح. تقديرات 300 و600 و1200 Elo تقريبية؛ قوة المحرك ليست تصنيفاً رسمياً للاعب.</div>
+  </section>
+  <section class="card section">
+   <div class="section-head"><h2>📜 سجل النقلات</h2><span class="muted" id="moveCount">0 نقلة</span></div>
+   <div class="moves" id="moves"><div class="muted">لم تبدأ المباراة بعد.</div></div>
+  </section>
+  <section class="card section">
+   <div class="section-head"><h2>🛠 أدوات التحليل</h2><span class="muted">محلية</span></div>
+   <div class="toolbar">
+    <button class="small" id="threatBtn">كشف التهديدات</button>
+    <button class="small" id="captureBtn">أفضل أخذ</button>
+    <button class="small" id="kingBtn">أمان الملك</button>
+    <button class="small" id="attackBtn">خريطة الهجوم</button>
+    <button class="small" id="clearArrowBtn">مسح الأسهم</button>
+   </div>
+   <div class="bestline" id="toolOutput">اختر أداة لعرض نتيجتها.</div>
+  </section>
+ </aside>
+</main>
+<div class="overlay" id="promotion"><div class="dialog"><h3>اختر قطعة الترقية</h3><div class="choices" id="choices"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id), boardEl=$('board'), arrowLayer=$('arrowLayer');
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'}, files='abcdefgh';
+let game=null,engine=null,engineReady=false,engineBusy=false,searchPurpose=null,searchLines={},selected=null,targets=[],flipped=false,lastMove=null,pendingPromotion=null,playerColor='w',mode='bot',assist=false,showArrow=true,soundOn=true,clockSeconds=300,clocks={w:300,b:300},clockTimer=null,clockStarted=false,botThinking=false,latestEval=0,attackOverlay=false;
+function setEngineStatus(t,state='wait'){$('engineStatus').textContent=t;$('engineDot').className='dot '+(state==='ready'?'ready':state==='error'?'error':'');$('engineBadge').textContent=state==='ready'?'Stockfish جاهز':state==='error'?'غير متصل':'تحميل';}
+function initEngine(){
+ setEngineStatus('جارٍ الاتصال بمحرك الشطرنج…');
+ try{
+  // Try two CDNs from inside the worker. The WASM file is fetched from
+  // the same CDN as the JS engine so locateFile always points to its pair.
+  const workerCode = `
+   const bases = [
+    'https://cdn.jsdelivr.net/npm/stockfish@19.0.2/',
+    'https://unpkg.com/stockfish@19.0.2/'
+   ];
+   let loaded = false, lastError = null;
+   for (const base of bases) {
+    try {
+     self.Module = { locateFile: (path) => base + path };
+     importScripts(base + 'stockfish-19-lite-single.js');
+     loaded = true;
+     break;
+    } catch (err) { lastError = err; }
+   }
+   if (!loaded) throw (lastError || new Error('Could not load Stockfish'));
+  `;
+  const blob=new Blob([workerCode],{type:'text/javascript'});
+  const workerURL=URL.createObjectURL(blob);
+  engine=new Worker(workerURL);
+  engine.onmessage=e=>{
+   if(typeof e.data==='string' && /error|failed|exception/i.test(e.data) && !engineReady){
+    console.warn('Stockfish worker:',e.data);
+   }
+   onEngineMessage(e.data);
+  };
+  engine.onerror=e=>{
+   console.error('Stockfish worker failed:',e);
+   setEngineStatus('فشل تحميل المحرك. جرّب إعادة فتح الصفحة أو استخدام متصفح Chrome.', 'error');
+   $('status').textContent='تعذر تحميل محرك اللعب. يمكنك اختيار وضع لاعبين من نفس الجهاز.';
+  };
+  const loadTimeout=setTimeout(()=>{
+   if(!engineReady){
+    setEngineStatus('تأخر تحميل المحرك. اضغط «إعادة تحميل المحرك».', 'error');
+    $('status').textContent='المحرك لم يستجب بعد. أعد المحاولة أو العب لاعبين على نفس الجهاز.';
+   }
+  },20000);
+  const oldHandler=engine.onmessage;
+  engine.onmessage=e=>{
+   if(e.data==='readyok') clearTimeout(loadTimeout);
+   oldHandler(e);
+  };
+  engine.postMessage('uci');
+ }catch(err){
+  console.error(err);
+  setEngineStatus('تعذر بدء المحرك داخل هذا المتصفح.', 'error');
+ }
+}
+function retryEngine(){
+ try{if(engine)engine.terminate();}catch(e){}
+ engine=null;engineReady=false;engineBusy=false;
+ initEngine();
+}
+function onEngineMessage(line){
+ if(line==='uciok'){engine.postMessage('setoption name Threads value 1');engine.postMessage('setoption name Hash value 64');engine.postMessage('isready');}
+ if(line==='readyok'){engineReady=true;setEngineStatus('Stockfish 19 WASM يعمل داخل Web Worker','ready');if(mode==='bot'&&game&&game.turn()!==playerColor)botMove();}
+ if(line.startsWith('info ')){
+  const d=line.match(/\bdepth (\d+)/),mp=line.match(/\bmultipv (\d+)/),sc=line.match(/\bscore (cp|mate) (-?\d+)/),pv=line.match(/\bpv (.+)$/);
+  if(d&&sc&&pv){const n=mp?+mp[1]:1;searchLines[n]={depth:+d[1],type:sc[1],score:+sc[2],pv:pv[1].trim().split(/\s+/)};if(searchPurpose==='analysis')renderAnalysis();}
+ }
+ if(line.startsWith('bestmove ')){
+  const uci=line.split(/\s+/)[1];const purpose=searchPurpose;searchPurpose=null;engineBusy=false;
+  if(purpose==='play'&&uci&&uci!=='(none)'){const from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci[4];const move=game.move({from,to,promotion:promotion||'q'});if(move){lastMove={from:move.from,to:move.to};playSound(move.captured?'capture':game.in_check()?'check':'move');afterMove();}}
+  if(purpose==='analysis'){renderAnalysis();$('analysisText').textContent='اكتمل تحليل Stockfish. أفضل الخطوط ظاهرة في لوحة التحليل.';}
+ }
+}
+function sendSearch(purpose,depth=13,multipv=3){
+ if(!engineReady||engineBusy||!game)return;
+ engineBusy=true;searchPurpose=purpose;searchLines={};
+ engine.postMessage('stop');engine.postMessage('setoption name MultiPV value '+multipv);
+ engine.postMessage('position fen '+game.fen());
+ engine.postMessage('go depth '+depth);
+}
+function parseScore(line){if(!line)return '—';if(line.type==='mate')return 'M'+line.score;if(line.type==='cp')return (line.score/100).toFixed(2);return '—';}
+function renderAnalysis(){
+ const arr=Object.values(searchLines).sort((a,b)=>a.score-b.score);if(!arr.length)return;
+ const best=arr[0],score=best.type==='mate'?(best.score>0?10:-10):best.score/100;
+ latestEval=score;$('evaluation').textContent=best.type==='mate'?'مات في '+Math.abs(best.score):((score>0?'+':'')+score.toFixed(2));
+ $('depth').textContent=best.depth;$('bestMove').textContent=best.pv.slice(0,1).join(' ')||'—';
+ $('mate').textContent=best.type==='mate'?(best.score>0?'فرصة مات':'مات ضدك'):'لا يوجد مات مؤكد';
+ const pct=Math.max(3,Math.min(97,50+score*5));$('evalWhite').style.width=pct+'%';
+ const lines=arr.map((l,i)=>(i+1)+'. '+l.pv.slice(0,6).join(' ')+'  ('+(l.type==='mate'?'M'+l.score:(l.score/100).toFixed(2))+')').join('\n');
+ $('analysisText').textContent='أفضل الخطوط:\n'+lines;
+ if(assist||showArrow){const u=best.pv[0];if(u&&u.length>=4)drawArrow(u.slice(0,2),u.slice(2,4));}
+}
+function analyze(){if(!game)return;if(!engineReady){$('analysisText').textContent='المحرك لم يجهز بعد. انتظر تحميل Stockfish.';return;}$('analysisText').textContent='Stockfish يحلل الوضعية…';sendSearch('analysis',+$('level').value>=1700?16:13,3);}
+function botMove(){
+ if(!game||mode!=='bot'||game.game_over()||game.turn()===playerColor||botThinking)return;
+ if(!engineReady){$('status').textContent='انتظر تحميل Stockfish…';return;}
+ botThinking=true;$('status').textContent='Stockfish يفكر…';
+ const level=+$('level').value;let depth=level<=600?7:level<=1200?10:level<=1700?13:16;
+ // UCI Elo limiting is supported by Stockfish. Below its minimum rating, choose from several legal candidate moves to approximate beginner play.
+ engine.postMessage('setoption name UCI_LimitStrength value '+(level>=1200?'true':'false'));
+ if(level>=1200)engine.postMessage('setoption name UCI_Elo value '+Math.max(1320,level));
+ else engine.postMessage('setoption name MultiPV value 5');
+ engineBusy=false;sendSearch('play',depth,level<1200?5:1);
+ const old=searchPurpose;const wait=setInterval(()=>{if(!engineBusy){clearInterval(wait);botThinking=false;}},100);
+}
+function newGame(){
+ if(!window.Chess){$('status').textContent='تعذر تحميل قواعد الشطرنج. تحقق من الإنترنت.';return;}
+ game=new Chess();selected=null;targets=[];lastMove=null;pendingPromotion=null;botThinking=false;clockStarted=false;
+ const mins=+$('timeControl').value;clocks={w:mins*60,b:mins*60};clockSeconds=mins*60;
+ playerColor=$('color').value;mode=$('mode').value;flipped=playerColor==='b';$('opponentName').textContent=mode==='bot'?'Stockfish · '+$('level').value+' Elo':'اللاعب الأسود';$('playerName').textContent=mode==='bot'?'أنت · '+(playerColor==='w'?'الأبيض':'الأسود'):'اللاعب الأبيض';
+ stopClock();updateStatus();render();updateClocks();renderMoves();clearArrow();if(engineReady&&mode==='bot'&&game.turn()!==playerColor)botMove();
+}
+function updateStatus(){
+ if(!game)return;let t='';
+ if(game.in_checkmate())t='كش مات! '+(game.turn()===playerColor?'البوت فاز':'أنت فزت')+' 🏆';
+ else if(game.in_stalemate())t='تعادل — حالة جمود';
+ else if(game.in_threefold_repetition())t='تعادل — تكرار الوضعية';
+ else if(game.insufficient_material())t='تعادل — قطع غير كافية';
+ else if(game.in_draw())t='انتهت المباراة بالتعادل';
+ else if(game.in_check())t='كش! الملك مهدد';
+ else t=botThinking?'Stockfish يفكر…':(game.turn()===playerColor?'دورك':'دور الخصم');
+ $('status').textContent=t;
+ $('undoBtn').disabled=game.history().length===0;
+ if(game.game_over())playSound('end');
+}
+function render(){
+ if(!game)return;boardEl.innerHTML='';let checkSq=null;
+ if(game.in_check()){for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=game.board()[r][c];if(p&&p.type==='k'&&p.color===game.turn())checkSq=files[c]+(8-r);}}
+ for(let vr=0;vr<8;vr++)for(let vc=0;vc<8;vc++){
+  let r=flipped?7-vr:vr,c=flipped?7-vc:vc,name=files[c]+(8-r),sq=document.createElement('div');sq.className='square '+((r+c)%2===0?'light':'dark');
+  if(selected===name)sq.classList.add('selected');if(lastMove&&(lastMove.from===name||lastMove.to===name))sq.classList.add('last');if(targets.includes(name))sq.classList.add('target');if(checkSq===name)sq.classList.add('check');
+  let piece=game.get(name);if(piece)sq.classList.add('occupied');if(piece){let p=document.createElement('span');p.className='piece '+(piece.color==='w'?'white-piece':'black-piece');p.textContent=glyph[piece.color+piece.type];sq.appendChild(p);}
+  if(vc===0){let co=document.createElement('span');co.className='coord rank';co.textContent=8-r;sq.appendChild(co);}if(vr===7){let co=document.createElement('span');co.className='coord file';co.textContent=files[c];sq.appendChild(co);}
+  sq.addEventListener('click',()=>handleSquare(name));boardEl.appendChild(sq);
+ }
+}
+function handleSquare(name){
+ if(!game||game.game_over()||botThinking||(mode==='bot'&&game.turn()!==playerColor)||pendingPromotion)return;
+ if(engineBusy){engine.postMessage('stop');engineBusy=false;searchPurpose=null;}
+ const piece=game.get(name);
+ if(selected&&targets.includes(name)){let moving=game.get(selected);if(moving&&moving.type==='p'&&(name[1]==='8'||name[1]==='1')){pendingPromotion={from:selected,to:name};showPromotion();return;}makeMove(selected,name);return;}
+ if(piece&&piece.color===game.turn()){selected=name;targets=game.moves({square:name,verbose:true}).map(m=>m.to);playSound('select');if(engineReady)analyze();}
+ else{selected=null;targets=[];if(engineReady)analyze();}
+ render();
+}
+function makeMove(from,to,promotion){const move=game.move({from,to,promotion:promotion||'q'});if(!move)return;lastMove={from:move.from,to:move.to};selected=null;targets=[];clearArrow();playSound(move.captured?'capture':game.in_check()?'check':'move');afterMove();}
+function afterMove(){clockStarted=true;updateStatus();render();renderMoves();updateClocks();if(game.game_over())stopClock();else if(mode==='bot'&&game.turn()!==playerColor)setTimeout(botMove,250);if(assist&&engineReady)setTimeout(analyze,300);}
+function showPromotion(){let box=$('choices');box.innerHTML='';['q','r','b','n'].forEach(t=>{let b=document.createElement('button');b.textContent=glyph[playerColor+t];b.onclick=()=>{let p=pendingPromotion;pendingPromotion=null;$('promotion').style.display='none';makeMove(p.from,p.to,t);};box.appendChild(b);});$('promotion').style.display='flex';}
+function renderMoves(){let h=game.history();$('moveCount').textContent=h.length+' نقلة';if(!h.length){$('moves').innerHTML='<div class="muted">لم تبدأ المباراة بعد.</div>';return;}let out='';for(let i=0;i<h.length;i+=2){out+='<div class="move"><b>'+(i/2+1)+'.</b><span>'+h[i]+'</span><span>'+(h[i+1]||'')+'</span></div>';} $('moves').innerHTML=out;}
+function undo(){if(!game||!game.history().length)return;if(engineBusy){engine.postMessage('stop');engineBusy=false;searchPurpose=null;}if(mode==='bot'&&game.history().length>=2){game.undo();game.undo();}else game.undo();lastMove=null;selected=null;targets=[];botThinking=false;updateStatus();render();renderMoves();clearArrow();}
+function playSound(type){if(!soundOn)return;try{let C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=type==='capture'?250:type==='check'?680:type==='end'?180:type==='select'?420:520;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.08,ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.16);o.start();o.stop(ctx.currentTime+.17);o.onended=()=>ctx.close();}catch(e){}}
+function drawArrow(from,to){clearArrow();const coord=s=>{let f=files.indexOf(s[0]),r=8-Number(s[1]);if(flipped){f=7-f;r=7-r;}return{x:(f+.5)*100,y:(r+.5)*100};};let a=coord(from),b=coord(to);arrowLayer.innerHTML='<defs><marker id="ah" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#26d69b"/></marker></defs><line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#26d69b" stroke-width="3.8" stroke-linecap="round" marker-end="url(#ah)" opacity=".95"/>';}
+function clearArrow(){arrowLayer.innerHTML='';}
+function updateClocks(){for(let c of ['w','b']){let n=clocks[c],el=$(c==='w'?'whiteClock':'blackClock');el.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');el.classList.toggle('active',game&&game.turn()===c&&!game.game_over()&&clockStarted);el.classList.toggle('low',n<30);}}
+function stopClock(){if(clockTimer)clearInterval(clockTimer);clockTimer=null;}
+function startClock(){if(clockTimer)return;clockTimer=setInterval(()=>{if(!game||!clockStarted||game.game_over())return;let c=game.turn();clocks[c]=Math.max(0,clocks[c]-1);updateClocks();if(clocks[c]===0){stopClock();$('status').textContent=(c===playerColor?'انتهى وقتك':'انتهى وقت الخصم')+' — انتهت المباراة.';}},1000);}
+function exportText(name,text,mime='text/plain'){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function setBoardTheme(v){let styles={wood:['#eee2ce','#9c7658'],green:['#eeeed2','#769656'],blue:['#dee8f1','#7799b8'],mono:['#e1e1e1','#777e86']};let c=styles[v]||styles.wood;document.documentElement.style.setProperty('--sq1',c[0]);document.documentElement.style.setProperty('--sq2',c[1]);}
+function toolThreats(){let caps=game.moves({verbose:true}).filter(m=>m.captured);$('toolOutput').textContent=caps.length?'الأخذ القانوني المتاح للاعب صاحب الدور: '+caps.slice(0,10).map(m=>m.from+'→'+m.to).join('، '):'لا توجد عمليات أخذ قانونية متاحة للاعب صاحب الدور الآن.';}
+function toolBestCapture(){if(!engineReady){$('toolOutput').textContent='المحرك لم يجهز بعد.';return;}analyze();setTimeout(()=>{let best=Object.values(searchLines).map(x=>x.pv[0]).find(u=>u&&game.get(u.slice(2,4)));$('toolOutput').textContent=best?'النقلة المقترحة التي تنتهي على مربع فيه قطعة: '+best:'راجع أفضل الخطوط في لوحة التحليل؛ لا يظهر أخذ مباشر في الخط الأول.';},1800);}
+function toolKing(){let king=game.board().flat().find(p=>p&&p.type==='k'&&p.color===game.turn());$('toolOutput').textContent=game.in_check()?'الملك الحالي في كش! يجب معالجة التهديد.':king?'الملك ليس في كش حالياً. استخدم التحليل لمعرفة مدى أمانه والخطوط الهجومية.':'لم يتم العثور على الملك.';}
+function toolAttack(){let out=[];for(let color of ['w','b']){let set=new Set();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=game.board()[r][c];if(p&&p.color===color){let sq=files[c]+(8-r);game.moves({square:sq,verbose:true}).forEach(m=>set.add(m.to));}}out.push((color==='w'?'الأبيض':'الأسود')+': '+[...set].sort().join(' '));}$('toolOutput').textContent='مربعات الحركة القانونية للاعب صاحب الدور (ليست خريطة هجوم كاملة):\n'+out.join('\n');}
+$('newBtn').onclick=newGame;$('undoBtn').onclick=undo;$('flipBtn').onclick=()=>{flipped=!flipped;render();if(arrowLayer.innerHTML&&searchLines[1]){let u=searchLines[1].pv[0];if(u)drawArrow(u.slice(0,2),u.slice(2,4));}};
+$('retryEngineBtn').onclick=retryEngine;$('mode').onchange=newGame;$('color').onchange=newGame;$('level').onchange=()=>{$('opponentName').textContent='Stockfish · '+$('level').value;};$('boardTheme').onchange=e=>setBoardTheme(e.target.value);
+$('timeControl').onchange=()=>newGame();$('themeBtn').onclick=()=>document.body.classList.toggle('light-ui');
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 الصوت':'🔇 صامت';if(soundOn)playSound('move');};
+$('hintBtn').onclick=()=>{if(!engineReady){$('analysisText').textContent='المحرك لم يجهز بعد.';return;}analyze();};
+$('analyzeBtn').onclick=analyze;$('arrowBtn').onclick=()=>{showArrow=!showArrow;if(!showArrow)clearArrow();else if(searchLines[1]&&searchLines[1].pv[0]){let u=searchLines[1].pv[0];drawArrow(u.slice(0,2),u.slice(2,4));}};
+$('assistBtn').onclick=()=>{assist=!assist;$('assistBtn').textContent='المساعدة: '+(assist?'مفعّلة':'متوقفة');if(assist)analyze();else clearArrow();};
+$('threatBtn').onclick=toolThreats;$('captureBtn').onclick=toolBestCapture;$('kingBtn').onclick=toolKing;$('attackBtn').onclick=toolAttack;$('clearArrowBtn').onclick=clearArrow;
+$('saveBtn').onclick=()=>{let saved=JSON.parse(localStorage.getItem('chessLabGames')||'[]');saved.unshift({date:new Date().toLocaleString(),pgn:game.pgn(),fen:game.fen()});localStorage.setItem('chessLabGames',JSON.stringify(saved.slice(0,30)));$('toolOutput').textContent='تم حفظ المباراة على هذا الجهاز.';};
+$('loadBtn').onclick=()=>{let saved=JSON.parse(localStorage.getItem('chessLabGames')||'[]');if(!saved.length){$('toolOutput').textContent='لا توجد مباريات محفوظة على هذا الجهاز.';return;}let ok=game.load_pgn(saved[0].pgn);if(ok){selected=null;targets=[];lastMove=null;render();renderMoves();updateStatus();$('toolOutput').textContent='تم استرجاع آخر مباراة محفوظة.';}else $('toolOutput').textContent='تعذر استرجاع ملف المباراة.';};
+$('pgnBtn').onclick=()=>exportText('chess-game.pgn',game.pgn(),'application/x-chess-pgn');
+$('fenBtn').onclick=()=>{navigator.clipboard?.writeText(game.fen()).then(()=>$('toolOutput').textContent='تم نسخ FEN.').catch(()=>$('toolOutput').textContent=game.fen());};
+function boot(){if(!window.Chess){$('status').textContent='تعذر تحميل مكتبة قوانين الشطرنج. تحقق من الإنترنت.';return;}newGame();initEngine();startClock();}
+boot();
+</script>
+</body></html>
